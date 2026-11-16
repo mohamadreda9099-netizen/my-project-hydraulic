@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { PrismaClient } from "@/app/generated/prisma/client";
+import { Prisma, PrismaClient } from "../generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 const prisma = new PrismaClient({
@@ -8,7 +8,7 @@ const prisma = new PrismaClient({
 
 async function main() {
   const seeded = await prisma.$transaction(
-    async (tx) => {
+    async (tx: Prisma.TransactionClient) => {
       const demoUserEmail = "demo.manager@hydraulic.example";
       const seedSaleDate = new Date("2026-01-15T10:00:00.000Z");
       const existingDemoUser = await tx.user.findUnique({
@@ -55,7 +55,7 @@ async function main() {
           create: {
             name: "Demo Manager",
             email: demoUserEmail,
-            password: "demo-password-not-for-login",
+            passwordHash: "demo-hash-not-for-login",
           },
         }),
         tx.user.upsert({
@@ -64,7 +64,7 @@ async function main() {
           create: {
             name: "Demo Cashier",
             email: "demo.cashier@hydraulic.example",
-            password: "demo-password-not-for-login",
+            passwordHash: "demo-hash-not-for-login",
           },
         }),
         tx.supplier.upsert({
