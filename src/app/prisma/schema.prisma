@@ -3,7 +3,7 @@
 
 generator client {
   provider = "prisma-client"
-  output   = "../app/generated/prisma"
+  output   = "../generated/prisma"
 }
 
 datasource db {
@@ -42,7 +42,7 @@ enum PaymentMethod {
 
 
 model User {
-  id             string          @id @default(autoincrement())
+  id             Int             @id @default(autoincrement())
   name           String
   email          String          @unique
   passwordHash   String          @map("password_hash")
