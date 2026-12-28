@@ -4,9 +4,10 @@ import "dotenv/config";
 import { defineConfig } from "prisma/config";
 
 export default defineConfig({
-  schema: "prisma/schema.prisma",
+  schema: "src/app/prisma/schema.prisma",
   migrations: {
-    path: "prisma/migrations",
+    path: "src/app/prisma/migrations",
+    seed:"npx tsx src/app/prisma/seed.ts",
   },
   datasource: {
     url: process.env["DATABASE_URL"],
