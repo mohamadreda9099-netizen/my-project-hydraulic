@@ -3,6 +3,7 @@ import { AppError, BadRequestError } from "@/lib/errors";
 import { categoriesDeleteService } from "@/services/categories.delete.services";
 import { categoriesGetService } from "@/app/api/categories/services/get";
 import { categoriesPutService } from "@/services/categories.put.services";
+import { withAuth } from "@/lib/with-auth";
 
 type CategoryRouteContext = {
     params: Promise<{ id: string }>;
@@ -63,7 +64,7 @@ function isUpdateCategoryBody(body: unknown): body is { name: string } {
 }
 
 // GET /api/categories/{id}
-export async function GET(
+async function getHandler(
     _request: NextRequest,
     context: CategoryRouteContext,
 ) {
@@ -77,7 +78,7 @@ export async function GET(
 }
 
 // PUT /api/categories/{id}
-export async function PUT(
+async function putHandler(
     request: NextRequest,
     context: CategoryRouteContext,
 ) {
@@ -106,7 +107,7 @@ export async function PUT(
 }
 
 // DELETE /api/categories/{id}
-export async function DELETE(
+async function deleteHandler(
     _request: NextRequest,
     context: CategoryRouteContext,
 ) {
@@ -118,3 +119,7 @@ export async function DELETE(
         return handleError(err);
     }
 }
+
+export const GET = withAuth(getHandler);
+export const PUT = withAuth(putHandler, { roles: ["admin"] });
+export const DELETE = withAuth(deleteHandler, { roles: ["admin"] });

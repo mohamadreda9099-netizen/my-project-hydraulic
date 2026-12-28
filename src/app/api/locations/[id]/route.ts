@@ -8,9 +8,10 @@ import {
 } from "@/lib/http";
 import { UpdateLocationSchema } from "@/app/api/locations/types/put";
 import { locationsPutService } from "@/app/api/locations/services/put";
+import { withAuth } from "@/lib/with-auth";
 
 // PUT /api/locations/{id}
-export async function PUT(request: NextRequest, context: IdContext) {
+async function putHandler(request: NextRequest, context: IdContext) {
     try {
         const id = await getId(context);
         const input = parseBody(UpdateLocationSchema, await readJson(request));
@@ -19,3 +20,5 @@ export async function PUT(request: NextRequest, context: IdContext) {
         return handleError(err);
     }
 }
+
+export const PUT = withAuth(putHandler, { roles: ["admin"] });

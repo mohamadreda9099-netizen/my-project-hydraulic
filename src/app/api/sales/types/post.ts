@@ -13,7 +13,6 @@ const SaleItemSchema = z.object({
 // line_total, subtotal, total and remaining are calculated by the server
 export const CreateSaleSchema = z
   .object({
-    user_id: idField, // who made the sale
     customer_id: idField.nullish(),
     discount_type: z.enum(["percent", "fixed"]).nullish(),
     discount_value: money.default(0),

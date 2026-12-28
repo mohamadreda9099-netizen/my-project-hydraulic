@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { AppError } from "@/lib/errors";
 import { categoriesGetService } from "@/app/api/categories/services/get";
 import { categoriesPostService } from "@/app/api/categories/services/post";
+import { withAuth } from "@/lib/with-auth";
 
 function handleError(err: unknown) {
     if (err instanceof AppError) {
@@ -33,7 +34,7 @@ function isCreateCategoryBody(body: unknown): body is { name: string } {
 }
 
 // GET /api/categories
-export async function GET() {
+async function getHandler() {
     try {
         return NextResponse.json(await categoriesGetService.list());
     } catch (err) {
@@ -42,7 +43,7 @@ export async function GET() {
 }
 
 // POST /api/categories
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
     let body: unknown;
     try {
         body = await request.json();
@@ -67,3 +68,6 @@ export async function POST(request: NextRequest) {
         return handleError(err);
     }
 }
+
+export const GET = withAuth(getHandler);
+export const POST = withAuth(postHandler, { roles: ["admin"] });

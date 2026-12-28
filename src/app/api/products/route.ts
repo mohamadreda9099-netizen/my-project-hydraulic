@@ -4,9 +4,10 @@ import { parseListProductsQuery } from "@/app/api/products/types/get";
 import { CreateProductSchema } from "@/app/api/products/types/post";
 import { productsGetService } from "@/app/api/products/services/get";
 import { productsPostService } from "@/app/api/products/services/post";
+import { withAuth } from "@/lib/with-auth";
 
 // GET /api/products?category_id=&search=&page=&limit=
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
     try {
         const query = parseListProductsQuery(request.nextUrl.searchParams);
         return NextResponse.json(await productsGetService.list(query));
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
 }
 
 // POST /api/products
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
     try {
         const input = parseBody(CreateProductSchema, await readJson(request));
         const product = await productsPostService.create(input);
@@ -25,3 +26,6 @@ export async function POST(request: NextRequest) {
         return handleError(err);
     }
 }
+
+export const GET = withAuth(getHandler);
+export const POST = withAuth(postHandler, { roles: ["admin"] });

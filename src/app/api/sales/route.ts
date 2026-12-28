@@ -4,9 +4,10 @@ import { parseListSalesQuery } from "@/app/api/sales/types/get";
 import { CreateSaleSchema } from "@/app/api/sales/types/post";
 import { salesGetService } from "@/app/api/sales/services/get";
 import { salesPostService } from "@/app/api/sales/services/post";
+import { withAuth, type AuthContext } from "@/lib/with-auth";
 
 // GET /api/sales?customer_id=&unpaid=&from_date=&to_date=&page=&limit=
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
     try {
         const query = parseListSalesQuery(request.nextUrl.searchParams);
         return NextResponse.json(await salesGetService.list(query));
@@ -16,12 +17,15 @@ export async function GET(request: NextRequest) {
 }
 
 // POST /api/sales
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest, _context: unknown, auth: AuthContext) {
     try {
         const input = parseBody(CreateSaleSchema, await readJson(request));
-        const sale = await salesPostService.create(input, input.user_id);
+        const sale = await salesPostService.create(input, auth.userId);
         return NextResponse.json(sale, { status: 201 });
     } catch (err) {
         return handleError(err);
     }
 }
+
+export const GET = withAuth(getHandler);
+export const POST = withAuth(postHandler);

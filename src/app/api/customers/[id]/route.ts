@@ -10,9 +10,10 @@ import { UpdateCustomerSchema } from "@/app/api/customers/types/put";
 import { customersGetService } from "@/app/api/customers/services/get";
 import { customersPutService } from "@/app/api/customers/services/put";
 import { customersDeleteService } from "@/app/api/customers/services/delete";
+import { withAuth } from "@/lib/with-auth";
 
 // GET /api/customers/{id}
-export async function GET(_request: NextRequest, context: IdContext) {
+async function getHandler(_request: NextRequest, context: IdContext) {
     try {
         const id = await getId(context);
         return NextResponse.json(await customersGetService.getById({ id }));
@@ -22,7 +23,7 @@ export async function GET(_request: NextRequest, context: IdContext) {
 }
 
 // PUT /api/customers/{id}
-export async function PUT(request: NextRequest, context: IdContext) {
+async function putHandler(request: NextRequest, context: IdContext) {
     try {
         const id = await getId(context);
         const input = parseBody(UpdateCustomerSchema, await readJson(request));
@@ -33,7 +34,7 @@ export async function PUT(request: NextRequest, context: IdContext) {
 }
 
 // DELETE /api/customers/{id}
-export async function DELETE(_request: NextRequest, context: IdContext) {
+async function deleteHandler(_request: NextRequest, context: IdContext) {
     try {
         const id = await getId(context);
         await customersDeleteService.delete({ id });
@@ -42,3 +43,7 @@ export async function DELETE(_request: NextRequest, context: IdContext) {
         return handleError(err);
     }
 }
+
+export const GET = withAuth(getHandler);
+export const PUT = withAuth(putHandler, { roles: ["admin"] });
+export const DELETE = withAuth(deleteHandler, { roles: ["admin"] });

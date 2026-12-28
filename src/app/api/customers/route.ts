@@ -4,9 +4,10 @@ import { parseListCustomersQuery } from "@/app/api/customers/types/get";
 import { CreateCustomerSchema } from "@/app/api/customers/types/post";
 import { customersGetService } from "@/app/api/customers/services/get";
 import { customersPostService } from "@/app/api/customers/services/post";
+import { withAuth } from "@/lib/with-auth";
 
 // GET /api/customers?has_debt=&search=&page=&limit=
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
     try {
         const query = parseListCustomersQuery(request.nextUrl.searchParams);
         return NextResponse.json(await customersGetService.list(query));
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
 }
 
 // POST /api/customers
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
     try {
         const input = parseBody(CreateCustomerSchema, await readJson(request));
         const customer = await customersPostService.create(input);
@@ -25,3 +26,6 @@ export async function POST(request: NextRequest) {
         return handleError(err);
     }
 }
+
+export const GET = withAuth(getHandler);
+export const POST = withAuth(postHandler);

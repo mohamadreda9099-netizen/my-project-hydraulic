@@ -3,9 +3,10 @@ import { handleError, parseBody, readJson } from "@/lib/http";
 import { CreateSupplierSchema } from "@/app/api/suppliers/types/post";
 import { suppliersGetService } from "@/app/api/suppliers/services/get";
 import { suppliersPostService } from "@/app/api/suppliers/services/post";
+import { withAuth } from "@/lib/with-auth";
 
 // GET /api/suppliers
-export async function GET() {
+async function getHandler() {
     try {
         return NextResponse.json(await suppliersGetService.list());
     } catch (err) {
@@ -14,7 +15,7 @@ export async function GET() {
 }
 
 // POST /api/suppliers
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
     try {
         const input = parseBody(CreateSupplierSchema, await readJson(request));
         const supplier = await suppliersPostService.create(input);
@@ -23,3 +24,6 @@ export async function POST(request: NextRequest) {
         return handleError(err);
     }
 }
+
+export const GET = withAuth(getHandler);
+export const POST = withAuth(postHandler, { roles: ["admin"] });

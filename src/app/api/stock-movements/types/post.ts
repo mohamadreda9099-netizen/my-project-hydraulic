@@ -8,7 +8,6 @@ import type { StockMovementDto } from "@/app/api/stock-movements/types/get";
 //  - transfer needs both (and they must be different)
 export const CreateStockMovementSchema = z
   .object({
-    user_id: idField, // who did the movement
     product_id: idField,
     type: z.enum(["in", "out", "transfer"]),
     quantity,
