@@ -2,9 +2,11 @@ import UniqueException from "@/exeption/unique-expetion";
 import { UserService } from "@/app/api/users/services/user-service";
 import { UserValidationSchema } from "@/app/api/users/types/user";
 import { NextRequest, NextResponse } from "next/server";
+import { assertRole, withAuth, withLogging } from "@/lib/with-auth";
+import { authenticate } from "@/app/api/auth/services/authenticate";
 
 // GET /api/users
-export async function GET() {
+async function getHandler() {
     try {
         const users = await UserService.getUsers();
         return NextResponse.json({ users }, { status: 200 });
@@ -15,7 +17,13 @@ export async function GET() {
 }
 
 // POST /api/users
-export async function POST(request: NextRequest) {
+// Open only for the very first user (it becomes the admin).
+// After that only an admin can create users.
+async function postHandler(request: NextRequest) {
+    if (await UserService.hasUsers()) {
+        assertRole(await authenticate(request), ["admin"]);
+    }
+
     let body: unknown;
     try {
         body = await request.json();
@@ -58,3 +66,6 @@ export async function POST(request: NextRequest) {
         );
     }
 }
+
+export const GET = withAuth(getHandler, { roles: ["admin"] });
+export const POST = withLogging(postHandler);

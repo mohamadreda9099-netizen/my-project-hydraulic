@@ -1,9 +1,14 @@
 import UniqueException from "@/exeption/unique-expetion";
 import prisma from "@/lib/db";
 import { SafeUser, User } from "@/app/api/users/types/user";
+import type { UserRole } from "@/app/generated/prisma/enums";
 
 export class UserRepository {
-    static async createUser(data: User): Promise<SafeUser> {
+    static async count(): Promise<number> {
+        return prisma.user.count();
+    }
+
+    static async createUser(data: User, role: UserRole = "STAFF"): Promise<SafeUser> {
         const { name, email, passwordHash } = data;
 
         try {
@@ -12,6 +17,7 @@ export class UserRepository {
                     name,
                     email,
                     passwordHash,
+                    role,
                 },
             });
 

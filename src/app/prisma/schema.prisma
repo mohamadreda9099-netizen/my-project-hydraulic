@@ -32,6 +32,13 @@ enum DiscountType {
   @@map("discount_type")
 }
 
+enum UserRole {
+  ADMIN @map("admin")
+  STAFF @map("staff")
+
+  @@map("user_role")
+}
+
 enum PaymentMethod {
   CASH
   WHISH
@@ -46,12 +53,24 @@ model User {
   name           String
   email          String          @unique
   passwordHash   String          @map("password_hash")
+  role           UserRole        @default(STAFF)
   createdAt      DateTime        @db.Timestamptz(3) @default(now()) @map("created_at")
   stockMovements StockMovement[]
   sales          Sale[]
   payments       Payment[]
 
   @@map("users")
+}
+
+// Tokens that were logged out: they cannot be used again until they expire
+model RevokedToken {
+  id        Int      @id @default(autoincrement())
+  jti       String   @unique
+  expiresAt DateTime @db.Timestamptz(3) @map("expires_at")
+  revokedAt DateTime @db.Timestamptz(3) @default(now()) @map("revoked_at")
+
+  @@index([expiresAt])
+  @@map("revoked_tokens")
 }
 
 model Category {

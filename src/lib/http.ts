@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { AppError, BadRequestError } from "@/lib/errors";
+import { logger } from "@/lib/logger";
 
 // Context of every route handler that lives in a [id] folder
 export type IdContext = { params: Promise<{ id: string }> };
@@ -40,7 +41,7 @@ export function handleError(err: unknown) {
       return NextResponse.json({ message: "Record not found" }, { status: 404 });
   }
 
-  console.error(err);
+  logger.error("Unhandled error", err);
   return NextResponse.json({ message: "Internal server error" }, { status: 500 });
 }
 

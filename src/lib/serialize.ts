@@ -3,6 +3,7 @@ import {
   LocationType,
   MovementType,
   PaymentMethod,
+  UserRole,
 } from "@/app/generated/prisma/enums";
 
 // Prisma returns Decimal objects (JSON would turn them into strings).
@@ -53,3 +54,10 @@ export const paymentMethodFromApi = {
   cash: PaymentMethod.CASH,
   whish: PaymentMethod.WHISH,
 } as const;
+
+export type ApiRole = "admin" | "staff";
+
+export const userRoleToApi: Record<UserRole, ApiRole> = {
+  ADMIN: "admin",
+  STAFF: "staff",
+};
